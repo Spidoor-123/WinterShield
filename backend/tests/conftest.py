@@ -58,3 +58,15 @@ def aq_payload(start: int, hours: int = 72, pm25: float = 40.0, pm10: float = 80
             "pm10": [pm10] * hours,
         },
     }
+
+
+def multi_location(payload_fn):
+    """respx side effect: answer a (possibly multi-location) Open-Meteo call with one payload per point."""
+    import httpx
+
+    def _handler(request):
+        n = len(request.url.params.get("latitude", "0").split(","))
+        body = payload_fn()
+        return httpx.Response(200, json=body if n == 1 else [body] * n)
+
+    return _handler

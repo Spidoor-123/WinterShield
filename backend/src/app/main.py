@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import VERSION, get_settings
 from app.errors import install_error_handlers
-from app.routers import geo, health, risk
+from app.routers import geo, health, risk, route
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
 
-    for module in (health, geo, risk):
+    for module in (health, geo, risk, route):
         app.include_router(module.router, prefix="/api")
     return app
 

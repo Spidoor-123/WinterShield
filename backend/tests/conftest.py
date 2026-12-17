@@ -1,0 +1,60 @@
+"""Shared fixtures: synthetic Open-Meteo payloads and a fresh app/store per test."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import store as store_module
+from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def fresh_store():
+    store_module.get_store.cache_clear()
+    yield
+    store_module.get_store.cache_clear()
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+
+
+def floor_hour(t: float | None = None) -> int:
+    return int((time.time() if t is None else t) // 3600 * 3600)
+
+
+def wx_payload(start: int, hours: int = 72, *, foggy_local_hours: set[int] | None = None, offset: int = 19800) -> dict:
+    """A single-location forecast. Local hours in `foggy_local_hours` are saturated, calm, 100 m vis."""
+    foggy_local_hours = foggy_local_hours or set()
+    times = [start + 3600 * i for i in range(hours)]
+    foggy = [((t + offset) // 3600) % 24 in foggy_local_hours for t in times]
+    return {
+        "utc_offset_seconds": offset,
+        "hourly": {
+            "time": times,
+            "temperature_2m": [8.0 if f else 20.0 for f in foggy],
+            "relative_humidity_2m": [99 if f else 45 for f in foggy],
+            "dew_point_2m": [7.8 if f else 8.0 for f in foggy],
+            "apparent_temperature": [7.0 if f else 19.0 for f in foggy],
+            "precipitation": [0.0] * hours,
+            "cloud_cover": [10 if f else 30 for f in foggy],
+            "visibility": [100 if f else 20000 for f in foggy],
+            "wind_speed_10m": [3.0 if f else 12.0 for f in foggy],
+            "weather_code": [45 if f else 0 for f in foggy],
+        },
+    }
+
+
+def aq_payload(start: int, hours: int = 72, pm25: float = 40.0, pm10: float = 80.0) -> dict:
+    return {
+        "utc_offset_seconds": 19800,
+        "hourly": {
+            "time": [start + 3600 * i for i in range(hours)],
+            "pm2_5": [pm25] * hours,
+            "pm10": [pm10] * hours,
+        },
+    }

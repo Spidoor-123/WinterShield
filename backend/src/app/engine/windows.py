@@ -49,18 +49,18 @@ def clear_air_window(rows: list[dict], horizon: int = 24) -> dict | None:
     }
 
 
-def worst_window(rows: list[dict], horizon: int = 24, length: int = 3) -> dict | None:
-    """Contiguous 3-hour window with the highest mean overall risk."""
+def worst_window(rows: list[dict], horizon: int = 24, length: int = 3, key: str = "overall") -> dict | None:
+    """Contiguous 3-hour window with the highest mean risk (`overall` by default, or e.g. `road`)."""
     rows = rows[:horizon]
     best: tuple[float, list[dict]] | None = None
     for i in range(len(rows)):
         chunk = _contiguous(rows, i, length)
         if not chunk:
             continue
-        avg = mean(r["overall"] for r in chunk)
+        avg = mean(r[key] for r in chunk)
         if best is None or avg > best[0]:
             best = (avg, chunk)
     if best is None:
         return None
     avg, chunk = best
-    return {"start_t": chunk[0]["t"], "end_t": chunk[-1]["t"] + 3600, "avg_overall": round(avg)}
+    return {"start_t": chunk[0]["t"], "end_t": chunk[-1]["t"] + 3600, f"avg_{key}": round(avg)}

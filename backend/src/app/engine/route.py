@@ -170,6 +170,7 @@ def _iso(t: int, offset: int) -> str:
 
 def _public(ev: dict, offset: int, with_segments: bool) -> dict:
     out = {k: v for k, v in ev.items() if not k.startswith("_")}
+    out["sample_risks"] = ev["_risks"]  # lets the map recolor the route for any departure
     out["depart_at"] = _iso(ev["t"], offset)
     out["arrive_at"] = _iso(ev["arrive_t"], offset)
     if with_segments:

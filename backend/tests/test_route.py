@@ -127,6 +127,7 @@ def test_route_analyze_returns_25_departures_and_recommendation(client):
     assert rec["route_risk"] < req["route_risk"]
     assert d["risk_reduction_pct"] > 0
     assert len(rec["segments"]) == len(d["samples"]) - 1
+    assert all(len(x["sample_risks"]) == len(d["samples"]) for x in d["departures"])
     assert d["drivers"] and "km" in d["drivers"][0]
     assert d["utc_offset_seconds"] == 19800
 

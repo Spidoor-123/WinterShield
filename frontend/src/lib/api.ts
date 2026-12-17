@@ -1,5 +1,14 @@
 // Typed client for the WinterShield API. Every function throws ApiError on failure.
-import type { Health } from './types'
+import type {
+  ActionPlanRequest,
+  ActionPlanResponse,
+  Health,
+  Mode,
+  Place,
+  PointBrief,
+  RouteRequest,
+  RouteResult,
+} from './types'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
@@ -47,4 +56,11 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 
 export const api = {
   health: () => request<Health>('/api/health'),
+  geocode: (q: string) => request<Place[]>(`/api/geocode?q=${encodeURIComponent(q)}`),
+  riskPoint: (lat: number, lon: number, mode: Mode) =>
+    request<PointBrief>(`/api/risk/point?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&mode=${mode}`),
+  analyzeRoute: (body: RouteRequest) =>
+    request<RouteResult>('/api/route/analyze', { method: 'POST', body: JSON.stringify(body) }),
+  actionPlan: (body: ActionPlanRequest) =>
+    request<ActionPlanResponse>('/api/ai/action-plan', { method: 'POST', body: JSON.stringify(body) }),
 }

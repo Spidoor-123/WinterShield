@@ -1,0 +1,134 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WinterShield - winter risk intelligence backend (API, map grid job, nightly commute alerts)
+
+Parameters:
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Google AI Studio key. Leave empty to run with the rule-based action plans only.
+  GeminiModel:
+    Type: String
+    Default: gemini-3.8-flash
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: CORS origin, e.g. https://main.<id>.amplifyapp.com once the frontend is deployed.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 29
+    CodeUri: src/
+    Environment:
+      Variables:
+        APP_ENV: aws
+        TABLE_NAME: !Ref AppTable
+        ALERTS_TOPIC_ARN: !Ref AlertsTopic
+        GEMINI_API_KEY: !Ref GeminiApiKey
+        GEMINI_MODEL: !Ref GeminiModel
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+
+Resources:
+  AppTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: WinterShield
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, DELETE, OPTIONS]
+        AllowHeaders: [content-type, x-replay]
+        MaxAge: 600
+      DefaultRouteSettings:          # abuse protection (public demo, SNS confirmation emails)
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.lambda_handlers.api_handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref AppTable }
+        - Statement:
+            - Effect: Allow
+              Action: [sns:Publish, sns:Subscribe]
+              Resource: !Ref AlertsTopic
+            - Effect: Allow            # these act on subscription ARNs (topic ARN + ":<id>")
+              Action: [sns:Unsubscribe, sns:GetSubscriptionAttributes, sns:SetSubscriptionAttributes]
+              Resource: !Sub "${AlertsTopic}:*"
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+
+  GridScanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.lambda_handlers.grid_scan_handler
+      Timeout: 300
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref AppTable }
+      Events:
+        Every3Hours:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(3 hours)
+
+  AlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.lambda_handlers.alert_handler
+      Timeout: 600
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref AppTable }
+        - Statement:
+            - Effect: Allow
+              Action: [sns:Publish]
+              Resource: !Ref AlertsTopic
+            - Effect: Allow            # skip subscribers who have not confirmed yet
+              Action: [sns:GetSubscriptionAttributes]
+              Resource: !Sub "${AlertsTopic}:*"
+      Events:
+        Nightly:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 21 * * ? *)
+            ScheduleExpressionTimezone: Asia/Kolkata
+
+Outputs:
+  ApiUrl:
+    Description: Set this as VITE_API_URL in Amplify
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  TableName:
+    Value: !Ref AppTable
+  TopicArn:
+    Value: !Ref AlertsTopic
+  GridScanFunctionName:
+    Description: aws lambda invoke --function-name <this> out.json
+    Value: !Ref GridScanFunction
+  AlertFunctionName:
+    Value: !Ref AlertFunction

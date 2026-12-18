@@ -8,10 +8,10 @@ blends its worst stretches (p90) with the average, so one bad patch counts but d
 from __future__ import annotations
 
 import math
-import time
 from datetime import UTC, datetime, timedelta, timezone
 from statistics import mean
 
+from app import replay
 from app.clients import openmeteo, osrm
 from app.engine import risk, timeline
 from app.errors import ApiError
@@ -184,7 +184,10 @@ def _round_up(t: int, minutes: int) -> int:
 
 
 async def analyze_route(req: RouteRequest, store: Store, now: int | None = None) -> dict:
-    now = int(time.time()) if now is None else now
+    now = replay.now() if now is None else now
+    if replay.current():  # client times are relative to today; move them onto the capture date
+        req = req.model_copy(update={"earliest_departure": replay.shift(req.earliest_departure),
+                                     "preferred_departure": replay.shift(req.preferred_departure)})
     origin: LatLon = (req.origin.lat, req.origin.lon)
     dest: LatLon = (req.destination.lat, req.destination.lon)
     if osrm.haversine_km(origin, dest) < 1.0:
@@ -229,7 +232,7 @@ async def analyze_route(req: RouteRequest, store: Store, now: int | None = None)
         "mode": req.mode,
         "utc_offset_seconds": offset,
         "generated_at": datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "replay": None,
+        "replay": replay.info(),
         "route": route,
         "samples": samples,
         "departures": [_public(c, offset, with_segments=False) for c in candidates],

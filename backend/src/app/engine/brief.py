@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-import time
 from datetime import UTC, datetime
 
+from app import replay
 from app.clients import openmeteo
 from app.engine import risk, timeline, windows
 from app.store import Store
 
 
 async def point_brief(lat: float, lon: float, mode: str, store: Store, now: int | None = None) -> dict:
-    now = int(time.time()) if now is None else now
+    now = replay.now() if now is None else now
     (point,) = await openmeteo.get_point_data([(lat, lon)], store)
     rows = timeline.build_rows(point, mode=mode, now=now)
     offset = int(point["utc_offset_seconds"])
@@ -29,7 +29,7 @@ def assemble(lat: float, lon: float, offset: int, rows: list[dict], now: int) ->
     return {
         "location": {"lat": round(lat, 4), "lon": round(lon, 4), "utc_offset_seconds": offset},
         "generated_at": datetime.fromtimestamp(now, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "replay": None,
+        "replay": replay.info(),
         "now": rows[0] if rows else None,
         "peak_next_24h": (
             {"overall": peak["overall"], "level": peak["level"], "t": peak["t"], "dominant": peak["dominant"]}

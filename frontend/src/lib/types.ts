@@ -164,6 +164,7 @@ export interface GridData {
   times: number[]
   aq_available: boolean
   points: GridPoint[]
+  replay: Replay | null
 }
 
 export type SubscriptionStatus = 'local' | 'pending_confirmation' | 'confirmed' | 'missing' | 'unknown'

@@ -8,7 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import store as store_module
+from app.ai import gemini as gemini_module
 from app.clients import notifier as notifier_module
+from app.config import Settings
 from app.main import app
 
 
@@ -19,6 +21,15 @@ def fresh_store():
     yield
     store_module.get_store.cache_clear()
     notifier_module.get_notifier.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def no_real_gemini(monkeypatch):
+    """Tests never call the real Gemini API, whatever key is in backend/.env.
+    Tests that need a key override this with their own fake settings."""
+    s = Settings(app_env="local", gemini_api_key="", gemini_model="gemini-test", table_name="",
+                 alerts_topic_arn="", allowed_origin="*")
+    monkeypatch.setattr(gemini_module, "get_settings", lambda: s)
 
 
 @pytest.fixture

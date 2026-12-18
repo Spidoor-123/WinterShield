@@ -11,6 +11,7 @@ import math
 
 import httpx
 
+from app import replay
 from app.store import Store
 
 log = logging.getLogger("wintershield.osrm")
@@ -63,6 +64,9 @@ def route_key(origin: LatLon, dest: LatLon) -> str:
 async def get_route(origin: LatLon, dest: LatLon, store: Store) -> dict:
     """Driving route as {geometry: [[lat, lon], ...], distance_km, duration_min, source}."""
     key = route_key(origin, dest)
+    replayed = replay.route(key)
+    if replayed:
+        return replayed
     cached = store.get("ROUTE", key)
     if cached:
         return cached

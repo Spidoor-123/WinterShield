@@ -19,7 +19,7 @@ import { Select } from '../components/ui/Select'
 import { Skeleton } from '../components/ui/Skeleton'
 import { useGeolocation } from '../hooks/useGeolocation'
 import { usePrefs } from '../hooks/usePrefs'
-import { api } from '../lib/api'
+import { api, replayParam } from '../lib/api'
 import { describeVisibility, fmtNum, formatDayTime, formatLocal } from '../lib/format'
 import { DOMINANT_LABEL, LEVEL_LABEL, MODE_LABEL, PRESET_CITIES } from '../lib/risk'
 import type { Mode, Place, PointBrief } from '../lib/types'
@@ -133,7 +133,7 @@ export default function BriefPage() {
   const geo = useGeolocation(useCallback((lat, lon) => setPlace({ name: 'My location', lat, lon }), [setPlace]))
 
   const query = useQuery({
-    queryKey: ['risk', place.lat.toFixed(3), place.lon.toFixed(3), prefs.mode],
+    queryKey: ['risk', place.lat.toFixed(3), place.lon.toFixed(3), prefs.mode, replayParam()],
     queryFn: () => api.riskPoint(place.lat, place.lon, prefs.mode),
   })
   const brief = query.data

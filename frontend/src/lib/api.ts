@@ -27,10 +27,20 @@ export class ApiError extends Error {
   }
 }
 
-function replayParam(): string | null {
-  // Replay mode is driven by the page URL (?replay=fog-morning) so a demo link reproduces it.
+const REPLAY_KEY = 'wintershield.replay'
+
+/** Replay mode is driven by the page URL (?replay=fog-morning) so a demo link reproduces it.
+ *  It sticks for the browser tab while navigating between pages; ?replay=off turns it off. */
+export function replayParam(): string | null {
   if (typeof window === 'undefined') return null
-  return new URLSearchParams(window.location.search).get('replay')
+  const fromUrl = new URLSearchParams(window.location.search).get('replay')
+  try {
+    if (fromUrl === 'off') sessionStorage.removeItem(REPLAY_KEY)
+    else if (fromUrl) sessionStorage.setItem(REPLAY_KEY, fromUrl)
+    return sessionStorage.getItem(REPLAY_KEY)
+  } catch {
+    return fromUrl && fromUrl !== 'off' ? fromUrl : null
+  }
 }
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {

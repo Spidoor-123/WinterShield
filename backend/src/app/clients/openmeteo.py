@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 
+from app import replay
 from app.errors import ApiError
 from app.store import Store
 
@@ -122,6 +123,8 @@ async def get_point_data(points: list[Point], store: Store) -> list[dict]:
     request fails with a 502/503 ApiError.
     """
     rounded = [(round(lat, 2), round(lon, 2)) for lat, lon in points]
+    if replay.current():  # captured data, never cached and never mixed with live data
+        return [replay.point(*pt) for pt in rounded]
     result: dict[str, dict] = {}
     missing: list[Point] = []
     for pt in dict.fromkeys(rounded):  # unique, order-preserving

@@ -3,12 +3,13 @@ import { CloudFog, Map as MapIcon, Wind } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { GridMap, type GridLayer } from '../components/GridMap'
 import { LevelLegend } from '../components/LevelLegend'
+import { ReplayBanner } from '../components/ReplayBanner'
 import { TimeSlider } from '../components/TimeSlider'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Skeleton } from '../components/ui/Skeleton'
-import { api } from '../lib/api'
+import { api, replayParam } from '../lib/api'
 import { formatDayTime } from '../lib/format'
 import { AQI_BANDS, aqiBand } from '../lib/risk'
 import type { GridData } from '../lib/types'
@@ -21,9 +22,10 @@ function minutesAgo(t: number): string {
   return `${h} h ${min % 60} min ago`
 }
 
-/** Index of the hour containing "now" (hours already over are not shown). */
+/** Index of the hour containing "now" (hours already over are not shown). In replay, "now" is
+ *  the capture time. */
 function firstCurrentIndex(grid: GridData): number {
-  const now = Date.now() / 1000
+  const now = grid.replay ? grid.generated_t : Date.now() / 1000
   const i = grid.times.findIndex((t) => t + 3600 > now)
   return i === -1 ? grid.times.length - 1 : i
 }
@@ -58,7 +60,7 @@ function AqiLegend() {
 }
 
 export default function MapPage() {
-  const grid = useQuery({ queryKey: ['grid'], queryFn: api.grid, staleTime: 5 * 60_000 })
+  const grid = useQuery({ queryKey: ['grid', replayParam()], queryFn: api.grid, staleTime: 5 * 60_000 })
   const health = useQuery({ queryKey: ['health'], queryFn: api.health, staleTime: 60_000 })
   const [layer, setLayer] = useState<GridLayer>('fog')
   const [picked, setPicked] = useState<number | null>(null)
@@ -108,6 +110,7 @@ export default function MapPage() {
 
       {g && s && (
         <>
+          {g.replay && <ReplayBanner replay={g.replay} />}
           <Card>
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="flex flex-wrap items-end gap-3">
@@ -147,8 +150,9 @@ export default function MapPage() {
             <CardTitle
               aside={
                 <span className="text-xs text-muted">
-                  Updated {minutesAgo(g.generated_t)}{' '}
-                  {isAws ? 'by a scheduled AWS Lambda (every 3 h)' : '(local mode: computed on demand)'}
+                  {g.replay
+                    ? 'Captured forecast (replay)'
+                    : `Updated ${minutesAgo(g.generated_t)} ${isAws ? 'by a scheduled AWS Lambda (every 3 h)' : '(local mode: computed on demand)'}`}
                 </span>
               }
             >

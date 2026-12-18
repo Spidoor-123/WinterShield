@@ -107,7 +107,7 @@ function SleighArt() {
   )
 }
 
-/** Santa's sleigh crosses the sky every half-minute or so, at a random height. */
+/** Santa's sleigh crosses the sky about every 20 seconds, at a random height. */
 export function SantaSleigh() {
   const [flight, setFlight] = useState<{ id: number; top: number } | null>(null)
 
@@ -116,8 +116,9 @@ export function SantaSleigh() {
     let timer = window.setTimeout(function launch() {
       id += 1
       setFlight({ id, top: 10 + Math.random() * 16 })
-      timer = window.setTimeout(launch, 34000 + Math.random() * 14000)
-    }, 3500)
+      // Each crossing takes 16 s; the next one follows 2-7 s after it ends.
+      timer = window.setTimeout(launch, 18000 + Math.random() * 5000)
+    }, 1500)
     return () => window.clearTimeout(timer)
   }, [])
 

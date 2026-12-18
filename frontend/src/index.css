@@ -100,7 +100,7 @@ body {
   to { transform: translate3d(calc(100vw + 40px), -6vh, 0); }
 }
 .sleigh-flight {
-  animation: sleigh-flight 19s linear forwards;
+  animation: sleigh-flight 16s linear forwards;
   will-change: transform;
 }
 @keyframes sleigh-bob {

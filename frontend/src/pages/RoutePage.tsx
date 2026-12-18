@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { ArrowRight, ArrowUpDown, BellRing, Info, Route as RouteIcon } from 'lucide-react'
-import { type FormEvent, useMemo, useState } from 'react'
+import { type FormEvent, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ActionPlanCard } from '../components/ActionPlanCard'
 import { DepartureChart } from '../components/DepartureChart'
@@ -9,6 +9,7 @@ import { LocationSearch } from '../components/LocationSearch'
 import { ReplayBanner } from '../components/ReplayBanner'
 import { RiskBadge } from '../components/RiskBadge'
 import { RouteMap } from '../components/RouteMap'
+import { ShareButton } from '../components/ShareButton'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
 import { ErrorState } from '../components/ui/ErrorState'
@@ -111,6 +112,7 @@ export default function RoutePage() {
   const [windowHours, setWindowHours] = useState(12)
   const [lastRequest, setLastRequest] = useState<RouteRequest | null>(null)
   const [selectedT, setSelectedT] = useState<number | null>(null)
+  const shareRef = useRef<HTMLDivElement>(null)
 
   const mutation = useMutation({
     mutationFn: (body: RouteRequest) => api.analyzeRoute(body),
@@ -237,7 +239,16 @@ export default function RoutePage() {
       {r && !mutation.isPending && (
         <>
           {r.replay && <ReplayBanner replay={r.replay} />}
-          <ResultHeadline r={r} />
+          <div ref={shareRef}>
+            <ResultHeadline r={r} />
+          </div>
+          <div className="flex justify-end">
+            <ShareButton
+              target={shareRef}
+              fileName={`wintershield-${r.origin.name}-${r.destination.name}.png`.replace(/\s+/g, '-').toLowerCase()}
+              title={`${r.origin.name} → ${r.destination.name}: safest time to leave`}
+            />
+          </div>
           {r.route.source !== 'osrm' && (
             <p className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-muted">
               <Info className="h-4 w-4 shrink-0" aria-hidden="true" />

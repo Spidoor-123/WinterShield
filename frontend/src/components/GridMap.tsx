@@ -3,11 +3,9 @@ import { useEffect } from 'react'
 import { CircleMarker, MapContainer, Popup, Rectangle, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { Link } from 'react-router'
 import { aqiBand, LEVEL_COLOR, LEVEL_LABEL, levelOf, PRESET_CITIES } from '../lib/risk'
+import { TILE_ATTR, TILE_CLASS, TILE_URL } from '../lib/tiles'
 import type { GridData } from '../lib/types'
 
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-const TILE_ATTR =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
 
 export type GridLayer = 'fog' | 'aqi'
 
@@ -48,7 +46,7 @@ export function GridMap({ grid, idx, layer }: { grid: GridData; idx: number; lay
       aria-label={`Map of North India colored by ${layer === 'fog' ? 'fog risk' : 'air quality index'}`}
     >
       <MapContainer center={[28, 80.5]} zoom={5} scrollWheelZoom={false} className="h-full w-full">
-        <TileLayer url={TILE_URL} attribution={TILE_ATTR} subdomains="abcd" maxZoom={12} />
+        <TileLayer url={TILE_URL} attribution={TILE_ATTR} className={TILE_CLASS} maxZoom={12} />
         <FitGrid bbox={grid.bbox} step={grid.step} />
         {grid.points.map((p) => {
           const fog = p.fog[idx] ?? null

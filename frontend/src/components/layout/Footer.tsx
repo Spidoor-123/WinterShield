@@ -45,10 +45,6 @@ export function Footer() {
             rel="noreferrer"
           >
             © OpenStreetMap contributors
-          </a>{' '}
-          · Tiles ©{' '}
-          <a className="text-ice hover:underline" href="https://carto.com/attributions" target="_blank" rel="noreferrer">
-            CARTO
           </a>
         </p>
         <div className="flex items-center gap-4">

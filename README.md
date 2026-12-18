@@ -69,7 +69,7 @@ What makes it different:
 
 - **Frontend** ([frontend/](frontend/)): React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, react-leaflet, Recharts, lucide-react.
 - **Backend** ([backend/](backend/)): Python 3.12, FastAPI, Pydantic v2, httpx, Mangum, boto3, google-genai, pytest + respx, ruff.
-- **Data** (free, no key): Open-Meteo Forecast, Air Quality and Geocoding; the OSRM public router; CARTO dark basemap.
+- **Data** (free, no key): Open-Meteo Forecast, Air Quality and Geocoding; the OSRM public router; OpenStreetMap tiles (darkened with CSS).
 
 ## Run it locally (Windows PowerShell)
 
@@ -163,5 +163,5 @@ Only the email address and the commute are stored, and only to send alerts. Unsu
 
 - Weather and air-quality data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
 - Routing: [OSRM](https://project-osrm.org/) and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
-- Basemap: © [CARTO](https://carto.com/attributions)
+- Map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors ([tile usage policy](https://operations.osmfoundation.org/policies/tiles/))
 - Libraries under their own licences (MIT / Apache-2.0 / BSD)

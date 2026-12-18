@@ -262,12 +262,7 @@ overall = max(fog, road, air, cold)`}
               </a>{' '}
               data
             </li>
-            <li>
-              <a className="text-ice hover:underline" href="https://carto.com/attributions" target="_blank" rel="noreferrer">
-                CARTO
-              </a>{' '}
-              dark basemap
-            </li>
+            <li>Map tiles © OpenStreetMap contributors</li>
             <li>Google Gemini API for action plans</li>
           </ul>
         </Card>

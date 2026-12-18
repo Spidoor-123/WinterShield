@@ -84,3 +84,8 @@ body {
 .leaflet-tooltip.city-label::before {
   display: none;
 }
+/* OpenStreetMap tiles turned into a dark basemap; only the tile layer is filtered. */
+.leaflet-layer.dark-tiles,
+.dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.4);
+}

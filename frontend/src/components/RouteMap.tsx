@@ -2,12 +2,10 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { LEVEL_COLOR, levelOf } from '../lib/risk'
+import { TILE_ATTR, TILE_CLASS, TILE_URL } from '../lib/tiles'
 import type { RouteResult } from '../lib/types'
 import { LevelLegend } from './LevelLegend'
 
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-const TILE_ATTR =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
 
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap()
@@ -41,7 +39,7 @@ export function RouteMap({ result, risks, label }: { result: RouteResult; risks:
         aria-label={`Map of the route from ${result.origin.name} to ${result.destination.name}, colored by risk for ${label}`}
       >
         <MapContainer center={origin} zoom={8} scrollWheelZoom={false} className="h-full w-full">
-          <TileLayer url={TILE_URL} attribution={TILE_ATTR} subdomains="abcd" maxZoom={19} />
+          <TileLayer url={TILE_URL} attribution={TILE_ATTR} className={TILE_CLASS} maxZoom={19} />
           <FitBounds points={geometry} />
           {/* dark casing under the colored line keeps it readable on any tile */}
           <Polyline positions={geometry} pathOptions={{ color: '#0b1220', weight: 9, opacity: 0.9 }} />

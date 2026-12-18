@@ -1,6 +1,7 @@
-import { Menu, X } from 'lucide-react'
+import { Menu, Snowflake, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
+import { setFestive, useFestive } from '../../lib/festive'
 import { Logo } from './Logo'
 
 const LINKS = [
@@ -18,6 +19,7 @@ function linkClass({ isActive }: { isActive: boolean }) {
 /** Thin, translucent bar that blurs the page beneath it. */
 export function NavBar() {
   const [open, setOpen] = useState(false)
+  const festive = useFestive()
 
   return (
     <header className="sticky top-0 z-[1000] border-b border-white/[0.08] bg-black/70 backdrop-blur-xl backdrop-saturate-150">
@@ -33,7 +35,17 @@ export function NavBar() {
             </NavLink>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFestive(!festive)}
+            aria-pressed={festive}
+            aria-label={festive ? 'Turn off snow and Santa' : 'Turn on snow and Santa'}
+            title={festive ? 'Turn off snow and Santa' : 'Turn on snow and Santa'}
+            className={`rounded-full p-2 transition-colors ${festive ? 'text-ice hover:text-white' : 'text-ink/50 hover:text-ink'}`}
+          >
+            <Snowflake className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
           <Link
             to="/route"
             className="hidden rounded-full bg-action px-3.5 py-1 text-xs font-medium text-white transition-colors hover:bg-[#3395ff] sm:inline-block"

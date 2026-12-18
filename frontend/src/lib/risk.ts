@@ -61,3 +61,17 @@ export const PRESET_CITIES = [
   { name: 'Kanpur', lat: 26.4499, lon: 80.3319 },
   { name: 'Shimla', lat: 31.1048, lon: 77.1734 },
 ]
+
+/** CPCB National AQI categories (India), with colors tuned for the dark theme. */
+export const AQI_BANDS: { max: number; label: string; color: string }[] = [
+  { max: 50, label: 'Good', color: '#22c55e' },
+  { max: 100, label: 'Satisfactory', color: '#a3e635' },
+  { max: 200, label: 'Moderate', color: '#eab308' },
+  { max: 300, label: 'Poor', color: '#f97316' },
+  { max: 400, label: 'Very Poor', color: '#ef4444' },
+  { max: 500, label: 'Severe', color: '#a21caf' },
+]
+
+export function aqiBand(naqi: number) {
+  return AQI_BANDS.find((b) => naqi <= b.max) ?? AQI_BANDS[AQI_BANDS.length - 1]
+}

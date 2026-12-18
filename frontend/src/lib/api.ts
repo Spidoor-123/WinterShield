@@ -2,12 +2,17 @@
 import type {
   ActionPlanRequest,
   ActionPlanResponse,
+  GridData,
   Health,
   Mode,
+  OutboxMessage,
   Place,
   PointBrief,
   RouteRequest,
   RouteResult,
+  SubscribeRequest,
+  Subscription,
+  TestAlertResult,
 } from './types'
 
 export const API_URL: string = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -63,4 +68,12 @@ export const api = {
     request<RouteResult>('/api/route/analyze', { method: 'POST', body: JSON.stringify(body) }),
   actionPlan: (body: ActionPlanRequest) =>
     request<ActionPlanResponse>('/api/ai/action-plan', { method: 'POST', body: JSON.stringify(body) }),
+  grid: () => request<GridData>('/api/map/grid'),
+  subscribe: (body: SubscribeRequest) =>
+    request<Subscription>('/api/alerts/subscribe', { method: 'POST', body: JSON.stringify(body) }),
+  getAlert: (id: string) => request<Subscription>(`/api/alerts/${encodeURIComponent(id)}`),
+  deleteAlert: (id: string) => request<null>(`/api/alerts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  testAlert: (id: string) =>
+    request<TestAlertResult>(`/api/alerts/${encodeURIComponent(id)}/test`, { method: 'POST' }),
+  outbox: () => request<OutboxMessage[]>('/api/alerts/outbox'),
 }

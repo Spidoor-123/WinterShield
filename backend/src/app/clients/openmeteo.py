@@ -68,12 +68,18 @@ def _as_list(payload: Any) -> list[dict]:
     return payload if isinstance(payload, list) else [payload]
 
 
-async def _fetch_chunk(client: httpx.AsyncClient, pts: list[Point]) -> list[dict]:
+async def fetch_chunk(client: httpx.AsyncClient, pts: list[Point], tz: str = "auto") -> list[dict]:
+    """One multi-location forecast + air-quality fetch (≤ CHUNK points), without caching.
+
+    `tz="auto"` gives each point its own timezone, so hourly times fall on *local* hour
+    boundaries (India :30 UTC, Nepal :15 UTC). The grid scan passes "GMT" so every point
+    shares the same UTC hour boundaries.
+    """
     common = {
         "latitude": ",".join(f"{p[0]:.2f}" for p in pts),
         "longitude": ",".join(f"{p[1]:.2f}" for p in pts),
         "forecast_days": 3,
-        "timezone": "auto",
+        "timezone": tz,
         "timeformat": "unixtime",
     }
     wx_res, aq_res = await asyncio.gather(
@@ -131,7 +137,7 @@ async def get_point_data(points: list[Point], store: Store) -> list[dict]:
                 chunk = missing[start : start + CHUNK]
                 is_stale = False
                 try:
-                    fetched = await _fetch_chunk(client, chunk)
+                    fetched = await fetch_chunk(client, chunk)
                 except ApiError:
                     stale = [store.get("WX", key_for(*pt), allow_expired=True) for pt in chunk]
                     if not all(stale):

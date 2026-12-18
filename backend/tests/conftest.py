@@ -8,14 +8,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import store as store_module
+from app.clients import notifier as notifier_module
 from app.main import app
 
 
 @pytest.fixture(autouse=True)
 def fresh_store():
     store_module.get_store.cache_clear()
+    notifier_module.get_notifier.cache_clear()
     yield
     store_module.get_store.cache_clear()
+    notifier_module.get_notifier.cache_clear()
 
 
 @pytest.fixture

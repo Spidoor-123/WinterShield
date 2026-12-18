@@ -147,3 +147,68 @@ export interface ActionPlanResponse {
 export type ActionPlanRequest =
   | { type: 'place'; lat: number; lon: number; name?: string; mode: Mode; persona: Persona; language: Language }
   | { type: 'route'; route_request: RouteRequest; persona: Persona; language: Language }
+
+export interface GridPoint {
+  lat: number
+  lon: number
+  fog: (number | null)[]
+  naqi: (number | null)[]
+}
+
+export interface GridData {
+  generated_at: string
+  generated_t: number
+  step: number
+  bbox: { lat_min: number; lat_max: number; lon_min: number; lon_max: number }
+  utc_offset_seconds: number
+  times: number[]
+  aq_available: boolean
+  points: GridPoint[]
+}
+
+export type SubscriptionStatus = 'local' | 'pending_confirmation' | 'confirmed' | 'missing' | 'unknown'
+
+export interface SubscribeRequest {
+  email: string
+  origin: Place
+  destination: Place
+  usual_departure: string
+  mode: Mode
+  persona: Persona
+  language: Language
+}
+
+export interface Subscription {
+  id: string
+  email_masked: string
+  origin: Place
+  destination: Place
+  usual_departure: string
+  mode: Mode
+  persona: Persona
+  language: Language
+  created_at: string
+  last_sent_at: string | null
+  status: SubscriptionStatus
+  channel: 'sns' | 'outbox'
+}
+
+export interface TestAlertResult {
+  channel: 'sns' | 'outbox'
+  message_id: string | null
+  subject: string
+  body: string
+  plan_source: 'gemini' | 'rules'
+  recommended_departure: string
+  route_risk: number
+  status: SubscriptionStatus
+}
+
+export interface OutboxMessage {
+  id: string
+  at: string
+  subscription_id: string
+  to: string
+  subject: string
+  body: string
+}

@@ -67,3 +67,20 @@ body {
 .leaflet-control-attribution a {
   color: #7dd3fc !important;
 }
+.leaflet-popup-content a {
+  color: #7dd3fc;
+}
+/* Small permanent city names on the risk map */
+.leaflet-tooltip.city-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 2px;
+  color: #e6edf7;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 0 3px #0b1220, 0 0 3px #0b1220;
+}
+.leaflet-tooltip.city-label::before {
+  display: none;
+}

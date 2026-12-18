@@ -94,7 +94,8 @@ body {
   opacity: 0.7;
 }
 
-:focus-visible {
+/* Form fields show focus with their own ice-blue border. */
+:focus-visible:not(input, select, textarea) {
   outline: 2px solid var(--color-ice);
   outline-offset: 2px;
 }

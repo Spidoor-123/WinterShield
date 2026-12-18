@@ -37,3 +37,16 @@ export function buildRouteRequest(
     step_minutes: 30,
   }
 }
+
+/** Same limit as the API (engine/route.py MAX_ROUTE_KM): the forecast covers 48 h,
+ *  so a scan window plus the drive itself has to fit inside it. */
+export const MAX_ROUTE_KM = 1500
+
+/** Rough road distance: straight line × 1.25, the same detour factor the API uses. */
+export function roadKmEstimate(a: Place, b: Place): number {
+  const rad = Math.PI / 180
+  const dLat = (b.lat - a.lat) * rad
+  const dLon = (b.lon - a.lon) * rad
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25
+}

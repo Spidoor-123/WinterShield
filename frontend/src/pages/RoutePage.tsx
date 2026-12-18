@@ -17,9 +17,9 @@ import { ErrorState } from '../components/ui/ErrorState'
 import { Select } from '../components/ui/Select'
 import { Skeleton } from '../components/ui/Skeleton'
 import { usePrefs } from '../hooks/usePrefs'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { formatDayTime, formatLocal, minutesToText } from '../lib/format'
-import { buildRouteRequest, ROUTE_PRESETS } from '../lib/routeRequest'
+import { buildRouteRequest, MAX_ROUTE_KM, ROUTE_PRESETS, roadKmEstimate } from '../lib/routeRequest'
 import { MODE_LABEL } from '../lib/risk'
 import type { Departure, Mode, Place, RouteRequest, RouteResult } from '../lib/types'
 
@@ -87,18 +87,40 @@ export default function RoutePage() {
   const [lastRequest, setLastRequest] = useState<RouteRequest | null>(null)
   const [selectedT, setSelectedT] = useState<number | null>(null)
   const shareRef = useRef<HTMLDivElement>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
+
+  // On a phone the result renders below the form, off-screen: bring it into view.
+  const revealResults = () =>
+    requestAnimationFrame(() => {
+      const el = resultsRef.current
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.6) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    })
 
   const mutation = useMutation({
     mutationFn: (body: RouteRequest) => api.analyzeRoute(body),
     onSuccess: (r) => setSelectedT(r.requested?.t ?? r.recommended.t),
+    onSettled: revealResults,
   })
   const r = mutation.data
 
+  const tooFarKm = origin && destination ? roadKmEstimate(origin, destination) : 0
+  const tooFar = tooFarKm > MAX_ROUTE_KM
+
   const run = (o: Place, d: Place, u: string) => {
+    if (roadKmEstimate(o, d) > MAX_ROUTE_KM) return
     const body = buildRequest(o, d, prefs.mode, u, windowHours)
     setLastRequest(body)
     mutation.mutate(body)
+    revealResults()
   }
+  const err = mutation.error
+  const retryable = err instanceof ApiError ? err.status === 0 || err.status >= 500 : true
+  const errMessage =
+    err instanceof ApiError && err.code === 'route_too_long'
+      ? `That trip is longer than ${MAX_ROUTE_KM.toLocaleString('en-IN')} km by road. Route Guard covers drives up to about a day, because the forecast looks 48 hours ahead. Try a shorter leg of the journey.`
+      : err?.message ?? ''
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (origin && destination) run(origin, destination, usual)
@@ -169,10 +191,20 @@ export default function RoutePage() {
                 { value: '24', label: '24 hours' },
               ]}
             />
-            <Button type="submit" variant="primary" disabled={!origin || !destination || mutation.isPending}>
+            <Button type="submit" variant="primary" disabled={!origin || !destination || tooFar || mutation.isPending}>
               {mutation.isPending ? 'Scanning departures…' : 'Find the safest time'}
             </Button>
           </div>
+          {tooFar && origin && destination && (
+            <p role="status" className="flex items-start gap-2 rounded-2xl bg-risk-high/10 px-4 py-3 text-sm text-ink">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-risk-high" aria-hidden="true" />
+              <span>
+                {origin.name} → {destination.name} is about {Math.round(tooFarKm / 50) * 50} km by road. Route Guard
+                covers drives up to {MAX_ROUTE_KM.toLocaleString('en-IN')} km, because the forecast looks 48 hours
+                ahead. Pick a shorter leg, for example to a city on the way.
+              </span>
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
             Try:
             {PRESETS.map((p) => (
@@ -194,6 +226,7 @@ export default function RoutePage() {
         </form>
       </Card>
 
+      <div ref={resultsRef} className="!mt-0 scroll-mt-20" />
       {mutation.isPending && (
         <div className="space-y-4" aria-label="Scanning departures">
           <Skeleton className="h-28" />
@@ -201,7 +234,10 @@ export default function RoutePage() {
         </div>
       )}
       {mutation.isError && (
-        <ErrorState message={mutation.error.message} onRetry={() => lastRequest && mutation.mutate(lastRequest)} />
+        <ErrorState
+          message={errMessage}
+          onRetry={retryable ? () => lastRequest && mutation.mutate(lastRequest) : undefined}
+        />
       )}
 
       {r && !mutation.isPending && (

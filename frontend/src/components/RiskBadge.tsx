@@ -11,7 +11,7 @@ export function RiskBadge({ level, score, size = 'md' }: { level: Level; score?:
   const pad = size === 'lg' ? 'px-3 py-1.5 text-base' : size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-sm'
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold ${pad}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${pad}`}
       style={{ color, backgroundColor: `${color}1f`, border: `1px solid ${color}55` }}
     >
       <Icon className={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />

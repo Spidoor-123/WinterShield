@@ -11,6 +11,10 @@ Parameters:
   GeminiModel:
     Type: String
     Default: gemini-3.8-flash
+  GeminiFallbackModel:
+    Type: String
+    Default: gemini-3.5-flash-lite
+    Description: Tried when the main model is slow or failing. Empty disables it.
   AllowedOrigin:
     Type: String
     Default: "*"
@@ -30,6 +34,7 @@ Globals:
         ALERTS_TOPIC_ARN: !Ref AlertsTopic
         GEMINI_API_KEY: !Ref GeminiApiKey
         GEMINI_MODEL: !Ref GeminiModel
+        GEMINI_FALLBACK_MODEL: !Ref GeminiFallbackModel
         ALLOWED_ORIGIN: !Ref AllowedOrigin
 
 Resources:

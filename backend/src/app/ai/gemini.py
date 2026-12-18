@@ -23,7 +23,9 @@ from app.store import Store
 log = logging.getLogger("wintershield.ai")
 
 AI_TTL = 60 * 60
-TIMEOUT_S = 20.0  # API Gateway's hard limit is ~30 s
+TIMEOUT_S = 20.0  # total budget for all model calls; API Gateway's hard limit is ~30 s
+PRIMARY_TIMEOUT_S = 10.0  # the main model's share when a fallback model is configured
+MIN_ATTEMPT_S = 3.0  # don't start a call with less time than this left
 MAX_OUTPUT_TOKENS = 4096  # thinking tokens count against this on Gemini 3 models
 
 
@@ -132,32 +134,54 @@ async def action_plan(kind: str, report: dict, persona: str, language: str, stor
     if not settings.gemini_configured:
         return rules("no_api_key")
 
-    key = hashlib.sha256(f"{prompts.PROMPT_VERSION}\n{settings.gemini_model}\n{prompt}".encode()).hexdigest()
+    models = [m for m in dict.fromkeys([settings.gemini_model, settings.gemini_fallback_model]) if m]
+    key = hashlib.sha256(f"{prompts.PROMPT_VERSION}\n{'|'.join(models)}\n{prompt}".encode()).hexdigest()
     cached = store.get("AI", key)
     if cached:
         return {**cached, "cached": True}
 
+    # Main model first (10 s when a fallback exists), then the fallback model with what is left of
+    # the 20 s budget. Unusable output is retried once on the same model if time allows.
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + TIMEOUT_S
     plan: ActionPlan | None = None
-    for attempt in range(2):  # one retry, only for unusable output
-        try:
-            plan = await asyncio.wait_for(call_model(prompt, settings.gemini_model), timeout=TIMEOUT_S)
+    used: str | None = None
+    reason = "ai_error"
+    for i, model in enumerate(models):
+        last = i == len(models) - 1
+        for attempt in range(2):
+            remaining = deadline - loop.time()
+            if remaining < MIN_ATTEMPT_S:
+                break
+            budget = remaining if last else min(remaining, PRIMARY_TIMEOUT_S)
+            try:
+                plan = await asyncio.wait_for(call_model(prompt, model), timeout=budget)
+                used = model
+                break
+            except InvalidResponse as exc:
+                reason = "invalid_output"
+                log.warning("%s returned an invalid plan (attempt %d): %s", model, attempt + 1, exc)
+            except TimeoutError:
+                reason = "timeout"
+                log.warning("%s timed out after %.0f s", model, budget)
+                break
+            except Exception as exc:  # quota (429), overload (503), auth, network, model not found …
+                code = getattr(exc, "code", None)
+                reason = "quota" if code == 429 else "ai_error"
+                log.warning("%s call failed: %s: %s", model, type(exc).__name__, exc)
+                if code in (500, 503) and attempt == 0:  # "high demand" spikes are short-lived
+                    await asyncio.sleep(0.8)
+                    continue
+                break
+        if plan is not None:
             break
-        except InvalidResponse as exc:
-            log.warning("Gemini returned an invalid plan (attempt %d): %s", attempt + 1, exc)
-        except TimeoutError:
-            log.warning("Gemini timed out after %.0f s", TIMEOUT_S)
-            return rules("timeout")
-        except Exception as exc:  # quota (429), auth, network, model not found …
-            log.warning("Gemini call failed: %s: %s", type(exc).__name__, exc)
-            code = getattr(exc, "code", None)
-            return rules("quota" if code == 429 else "ai_error")
     if plan is None:
-        return rules("invalid_output")
+        return rules(reason)
 
     result = {
         "plan": validate_plan(plan, level, language, backup).model_dump(),
         "source": "gemini",
-        "model": settings.gemini_model,
+        "model": used,
         "cached": False,
         "generated_at": _now_iso(),
     }

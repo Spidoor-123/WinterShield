@@ -33,6 +33,9 @@ class Settings:
     table_name: str
     alerts_topic_arn: str
     allowed_origin: str
+    # Tried when the main model times out or errors (Flash can queue for a long time on the free
+    # tier while Flash-Lite answers in ~2 s). Empty string disables the fallback model.
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"
 
     @property
     def gemini_configured(self) -> bool:
@@ -53,4 +56,5 @@ def get_settings() -> Settings:
         table_name=os.getenv("TABLE_NAME", "").strip(),
         alerts_topic_arn=os.getenv("ALERTS_TOPIC_ARN", "").strip(),
         allowed_origin=os.getenv("ALLOWED_ORIGIN", "*").strip() or "*",
+        gemini_fallback_model=os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip(),
     )

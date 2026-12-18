@@ -1,3 +1,4 @@
+import asyncio
 import re
 
 import httpx
@@ -112,7 +113,7 @@ def fake_plan(**over) -> ActionPlan:
 @pytest.fixture
 def with_key(monkeypatch):
     s = Settings(app_env="local", gemini_api_key="test-key", gemini_model="gemini-test", table_name="",
-                 alerts_topic_arn="", allowed_origin="*")
+                 alerts_topic_arn="", allowed_origin="*", gemini_fallback_model="")
     monkeypatch.setattr(gemini, "get_settings", lambda: s)
 
 
@@ -183,3 +184,55 @@ def test_action_plan_request_validation(client):
     assert client.post("/api/ai/action-plan", json={"type": "route"}).status_code == 422
     r = client.post("/api/ai/action-plan", json={"type": "place", "lat": 1, "lon": 2, "persona": "astronaut"})
     assert r.status_code == 422
+
+
+def test_slow_main_model_falls_back_to_second_model(client, monkeypatch):
+    s = Settings(app_env="local", gemini_api_key="test-key", gemini_model="slow-flash", table_name="",
+                 alerts_topic_arn="", allowed_origin="*", gemini_fallback_model="quick-lite")
+    monkeypatch.setattr(gemini, "get_settings", lambda: s)
+    monkeypatch.setattr(gemini, "PRIMARY_TIMEOUT_S", 0.05)
+    calls = []
+
+    async def model(prompt, name):
+        calls.append(name)
+        if name == "slow-flash":
+            await asyncio.sleep(5)
+        return fake_plan()
+
+    monkeypatch.setattr(gemini, "call_model", model)
+    d = place_request(client).json()
+    assert d["source"] == "gemini" and d["model"] == "quick-lite"
+    assert calls == ["slow-flash", "quick-lite"]
+
+
+def test_both_models_failing_gives_rules(client, monkeypatch):
+    s = Settings(app_env="local", gemini_api_key="test-key", gemini_model="a", table_name="",
+                 alerts_topic_arn="", allowed_origin="*", gemini_fallback_model="b")
+    monkeypatch.setattr(gemini, "get_settings", lambda: s)
+
+    class Down(Exception):
+        code = 503
+
+    async def model(prompt, name):
+        raise Down("unavailable")
+
+    monkeypatch.setattr(gemini, "call_model", model)
+    d = place_request(client).json()
+    assert d["source"] == "rules" and d["reason"] == "ai_error"
+
+
+def test_overloaded_model_is_retried_once(client, with_key, monkeypatch):
+    class Busy(Exception):
+        code = 503
+
+    calls = []
+
+    async def model(prompt, name):
+        calls.append(name)
+        if len(calls) == 1:
+            raise Busy("high demand")
+        return fake_plan()
+
+    monkeypatch.setattr(gemini, "call_model", model)
+    d = place_request(client).json()
+    assert d["source"] == "gemini" and len(calls) == 2

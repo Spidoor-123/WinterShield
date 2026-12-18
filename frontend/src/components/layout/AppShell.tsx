@@ -1,18 +1,26 @@
-import { Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router'
 import { Footer } from './Footer'
 import { NavBar } from './NavBar'
 
 export function AppShell() {
+  const { pathname } = useLocation()
+  const isLanding = pathname === '/'
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[2000] focus:rounded focus:bg-ice focus:px-3 focus:py-2 focus:text-night"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-white"
       >
         Skip to content
       </a>
       <NavBar />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      {/* The landing page runs full-bleed; app pages sit in a centred column. */}
+      <main id="main" className={isLanding ? 'flex-1' : 'mx-auto w-full max-w-[1100px] flex-1 px-5 pb-20 pt-4'}>
         <Outlet />
       </main>
       <Footer />

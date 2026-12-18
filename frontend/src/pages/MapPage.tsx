@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CloudFog, Map as MapIcon, Wind } from 'lucide-react'
+import { CloudFog, Wind } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { GridMap, type GridLayer } from '../components/GridMap'
 import { LevelLegend } from '../components/LevelLegend'
@@ -7,6 +7,7 @@ import { ReplayBanner } from '../components/ReplayBanner'
 import { TimeSlider } from '../components/TimeSlider'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
+import { PageHeader } from '../components/ui/PageHeader'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Skeleton } from '../components/ui/Skeleton'
 import { api, replayParam } from '../lib/api'
@@ -89,16 +90,11 @@ export default function MapPage() {
   const isAws = health.data?.env === 'aws'
 
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="font-display flex items-center gap-2 text-2xl font-semibold">
-          <MapIcon className="h-6 w-6 text-ice" aria-hidden="true" /> Risk Map — North India
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Fog risk and air quality for the next 24 hours across the Indo-Gangetic plain, on a 1° grid (about 100 km per
-          cell). Click a cell for its numbers.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Risk Map" title={<>North India,<br /><span className="text-muted">twenty-four hours ahead.</span></>}>
+        Fog risk and air quality across the Indo-Gangetic plain on a 1° grid, about 100 km per cell. Click a cell for its
+        numbers.
+      </PageHeader>
 
       {grid.isPending && (
         <div className="space-y-4" aria-label="Loading map">

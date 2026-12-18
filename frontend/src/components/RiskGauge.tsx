@@ -23,7 +23,7 @@ export function RiskGauge({
   const filled = (Math.max(0, Math.min(100, score)) / 100) * ARC
   return (
     <figure
-      className="flex flex-col items-center rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-center sm:p-4"
+      className="flex flex-col items-center rounded-[22px] bg-surface p-4 text-center sm:p-6"
       aria-label={`${label}: ${score} out of 100, ${LEVEL_LABEL[level]}. ${detail}`}
     >
       <figcaption className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
@@ -41,7 +41,7 @@ export function RiskGauge({
           strokeDasharray={`${filled} ${ARC}`}
           style={{ transition: 'stroke-dasharray 600ms ease' }}
         />
-        <text x="50" y="47" textAnchor="middle" className="font-display" fontSize="19" fontWeight="700" fill="#e6edf7">
+        <text x="50" y="47" textAnchor="middle" className="font-display" fontSize="19" fontWeight="700" fill="#f5f5f7">
           {value ?? score}
         </text>
       </svg>

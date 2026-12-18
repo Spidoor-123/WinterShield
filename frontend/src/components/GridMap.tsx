@@ -75,7 +75,7 @@ export function GridMap({ grid, idx, layer }: { grid: GridData; idx: number; lay
                     AQI (India): {naqi ?? '—'}
                     {naqi !== null && ` (${aqiBand(naqi).label})`}
                   </p>
-                  <Link to={`/?lat=${p.lat}&lon=${p.lon}&name=${encodeURIComponent(`${p.lat}°N, ${p.lon}°E`)}`}>
+                  <Link to={`/brief?lat=${p.lat}&lon=${p.lon}&name=${encodeURIComponent(`${p.lat}°N, ${p.lon}°E`)}`}>
                     Open brief here →
                   </Link>
                 </div>
@@ -89,7 +89,7 @@ export function GridMap({ grid, idx, layer }: { grid: GridData; idx: number; lay
             center={[c.lat, c.lon]}
             radius={3}
             interactive={false}
-            pathOptions={{ color: '#e6edf7', fillColor: '#e6edf7', fillOpacity: 1, weight: 1 }}
+            pathOptions={{ color: '#f5f5f7', fillColor: '#f5f5f7', fillOpacity: 1, weight: 1 }}
           >
             <Tooltip permanent direction="right" offset={[4, 0]} className="city-label">
               {c.name}

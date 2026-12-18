@@ -3,11 +3,12 @@ import type { ButtonHTMLAttributes } from 'react'
 type Variant = 'primary' | 'secondary' | 'ghost'
 
 const STYLES: Record<Variant, string> = {
-  primary: 'bg-ice text-night hover:bg-sky-200 disabled:bg-ice/40',
-  secondary: 'border border-white/15 bg-white/5 text-ink hover:bg-white/10 disabled:opacity-50',
-  ghost: 'text-muted hover:bg-white/5 hover:text-ink disabled:opacity-50',
+  primary: 'bg-action text-white hover:bg-[#3395ff] disabled:bg-action/40 disabled:text-white/60',
+  secondary: 'bg-white/[0.08] text-ink hover:bg-white/[0.14] disabled:opacity-40',
+  ghost: 'text-ice hover:underline underline-offset-4 disabled:opacity-40',
 }
 
+/** Pill buttons. Primary is the single blue call to action; ghost reads as a text link. */
 export function Button({
   variant = 'secondary',
   className = '',
@@ -17,7 +18,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${STYLES[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-medium transition-colors duration-200 disabled:cursor-not-allowed ${STYLES[variant]} ${className}`}
       {...rest}
     />
   )

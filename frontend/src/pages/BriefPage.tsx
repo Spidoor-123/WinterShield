@@ -14,6 +14,7 @@ import { RiskGauge } from '../components/RiskGauge'
 import { TimelineChart } from '../components/TimelineChart'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
+import { PageHeader } from '../components/ui/PageHeader'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Select } from '../components/ui/Select'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -139,8 +140,9 @@ export default function BriefPage() {
   const brief = query.data
 
   return (
-    <div className="space-y-5">
-      <section aria-label="Choose a location" className="space-y-3">
+    <div className="space-y-6">
+      <PageHeader eyebrow="Brief" title={<>Today, hour by hour.<br /><span className="text-muted">{place.name}.</span></>} />
+      <section aria-label="Choose a location" className="space-y-3 pt-2">
         <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div className="md:max-w-md md:flex-1">
             <LocationSearch label="Where are you?" value={place} onSelect={setPlace} />

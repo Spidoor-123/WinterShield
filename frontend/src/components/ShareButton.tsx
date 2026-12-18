@@ -22,7 +22,7 @@ export function ShareButton({
     try {
       const { toBlob } = await import('html-to-image') // only loaded when someone shares
       const blob = await toBlob(target.current, {
-        backgroundColor: '#0b1220',
+        backgroundColor: '#000000',
         pixelRatio: 2,
         cacheBust: true,
         style: { margin: '0' },

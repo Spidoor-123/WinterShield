@@ -7,6 +7,7 @@ import { LocationSearch } from '../components/LocationSearch'
 import { PersonaPicker } from '../components/PersonaPicker'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
+import { PageHeader } from '../components/ui/PageHeader'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Select } from '../components/ui/Select'
 import { Skeleton } from '../components/ui/Skeleton'
@@ -317,16 +318,11 @@ export default function AlertsPage() {
   const qc = useQueryClient()
 
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="font-display flex items-center gap-2 text-2xl font-semibold">
-          <BellRing className="h-6 w-6 text-ice" aria-hidden="true" /> Nightly commute alerts
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Every night at 9 PM IST, a scheduled AWS Lambda checks fog and frost along your route for tomorrow morning and
-          emails you the safest time to leave, with a short plan.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Alerts" title={<>Every night at 9.<br /><span className="text-muted">Before you even ask.</span></>}>
+        A scheduled AWS Lambda checks fog and frost on your route for tomorrow morning, then emails you the safest time to
+        leave with a short plan.
+      </PageHeader>
 
       <SubscribeForm
         onCreated={(s) => {

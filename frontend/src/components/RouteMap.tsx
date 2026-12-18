@@ -42,7 +42,7 @@ export function RouteMap({ result, risks, label }: { result: RouteResult; risks:
           <TileLayer url={TILE_URL} attribution={TILE_ATTR} className={TILE_CLASS} maxZoom={19} />
           <FitBounds points={geometry} />
           {/* dark casing under the colored line keeps it readable on any tile */}
-          <Polyline positions={geometry} pathOptions={{ color: '#0b1220', weight: 9, opacity: 0.9 }} />
+          <Polyline positions={geometry} pathOptions={{ color: '#000000', weight: 9, opacity: 0.9 }} />
           {pieces.map((p, i) => (
             <Polyline
               key={`${i}-${p.risk}`}
@@ -54,12 +54,12 @@ export function RouteMap({ result, risks, label }: { result: RouteResult; risks:
               </Tooltip>
             </Polyline>
           ))}
-          <CircleMarker center={origin} radius={7} pathOptions={{ color: '#e6edf7', fillColor: '#0b1220', fillOpacity: 1, weight: 3 }}>
+          <CircleMarker center={origin} radius={7} pathOptions={{ color: '#f5f5f7', fillColor: '#000000', fillOpacity: 1, weight: 3 }}>
             <Tooltip direction="top" offset={[0, -6]} permanent>
               {result.origin.name || 'Start'}
             </Tooltip>
           </CircleMarker>
-          <CircleMarker center={dest} radius={7} pathOptions={{ color: '#7dd3fc', fillColor: '#7dd3fc', fillOpacity: 1, weight: 3 }}>
+          <CircleMarker center={dest} radius={7} pathOptions={{ color: '#64d2ff', fillColor: '#64d2ff', fillOpacity: 1, weight: 3 }}>
             <Tooltip direction="top" offset={[0, -6]} permanent>
               {result.destination.name || 'End'}
             </Tooltip>

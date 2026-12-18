@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { ArrowRight, ArrowUpDown, BellRing, Info, Route as RouteIcon } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, BellRing, Info } from 'lucide-react'
 import { type FormEvent, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ActionPlanCard } from '../components/ActionPlanCard'
@@ -12,45 +12,19 @@ import { RouteMap } from '../components/RouteMap'
 import { ShareButton } from '../components/ShareButton'
 import { Button } from '../components/ui/Button'
 import { Card, CardTitle } from '../components/ui/Card'
+import { PageHeader } from '../components/ui/PageHeader'
 import { ErrorState } from '../components/ui/ErrorState'
 import { Select } from '../components/ui/Select'
 import { Skeleton } from '../components/ui/Skeleton'
 import { usePrefs } from '../hooks/usePrefs'
 import { api } from '../lib/api'
-import { formatDayTime, formatLocal, minutesToText, nextIstOccurrence, toIstIso } from '../lib/format'
+import { formatDayTime, formatLocal, minutesToText } from '../lib/format'
+import { buildRouteRequest, ROUTE_PRESETS } from '../lib/routeRequest'
 import { MODE_LABEL } from '../lib/risk'
 import type { Departure, Mode, Place, RouteRequest, RouteResult } from '../lib/types'
 
-const PRESETS: { label: string; origin: Place; destination: Place; usual: string }[] = [
-  {
-    label: 'Agra → Delhi (Yamuna Expressway)',
-    origin: { name: 'Agra', lat: 27.1767, lon: 78.0081 },
-    destination: { name: 'New Delhi', lat: 28.6139, lon: 77.209 },
-    usual: '06:00',
-  },
-  {
-    label: 'Noida → Gurugram',
-    origin: { name: 'Noida', lat: 28.5355, lon: 77.391 },
-    destination: { name: 'Gurugram', lat: 28.4595, lon: 77.0266 },
-    usual: '07:30',
-  },
-]
-
-/** Scan from 2 h before the usual time (or from now, if that has passed) for `windowHours`. */
-function buildRequest(origin: Place, destination: Place, mode: Mode, usual: string, windowHours: number): RouteRequest {
-  const preferred = nextIstOccurrence(usual, 10)
-  const earliestUnix = preferred.unix - 2 * 3600
-  const nowUnix = Date.now() / 1000
-  return {
-    origin,
-    destination,
-    mode,
-    preferred_departure: preferred.iso,
-    earliest_departure: earliestUnix > nowUnix ? toIstIso(earliestUnix) : null,
-    window_hours: windowHours,
-    step_minutes: 30,
-  }
-}
+const PRESETS = ROUTE_PRESETS
+const buildRequest = buildRouteRequest
 
 function ResultHeadline({ r }: { r: RouteResult }) {
   const off = r.utc_offset_seconds
@@ -146,16 +120,10 @@ export default function RoutePage() {
     : ''
 
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="font-display flex items-center gap-2 text-2xl font-semibold">
-          <RouteIcon className="h-6 w-6 text-ice" aria-hidden="true" /> Route Guard
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          We check fog and frost along the real road route for every departure time in your window, and tell you when to
-          leave.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Route Guard" title={<>The safest time to leave.<br /><span className="text-muted">For your exact road.</span></>}>
+        We check fog and frost along the real route for every departure in your window, and tell you when to go.
+      </PageHeader>
 
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">

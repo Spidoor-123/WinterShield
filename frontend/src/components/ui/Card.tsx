@@ -1,11 +1,9 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
+/** Large, quiet surface: no border, generous radius and padding. */
 export function Card({ className = '', children, ...rest }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {
   return (
-    <section
-      className={`rounded-2xl border border-white/10 bg-white/[0.04] p-4 shadow-lg shadow-black/20 backdrop-blur sm:p-5 ${className}`}
-      {...rest}
-    >
+    <section className={`rounded-[28px] bg-surface p-5 sm:p-8 ${className}`} {...rest}>
       {children}
     </section>
   )
@@ -13,8 +11,8 @@ export function Card({ className = '', children, ...rest }: HTMLAttributes<HTMLE
 
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-display text-base font-semibold tracking-tight text-ink">{children}</h2>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="font-display text-xl font-semibold text-ink sm:text-2xl">{children}</h2>
       {aside}
     </div>
   )

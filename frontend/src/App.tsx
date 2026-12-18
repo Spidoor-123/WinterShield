@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell'
 import { Skeleton } from './components/ui/Skeleton'
 
 // Each page is its own chunk: charts and the map library load only where they are used.
+const LandingPage = lazy(() => import('./pages/LandingPage'))
 const BriefPage = lazy(() => import('./pages/BriefPage'))
 const RoutePage = lazy(() => import('./pages/RoutePage'))
 const MapPage = lazy(() => import('./pages/MapPage'))
@@ -27,7 +28,8 @@ export default function App() {
         <Route element={<AppShell />}>
           {(
             [
-              ['', BriefPage],
+              ['', LandingPage],
+              ['brief', BriefPage],
               ['route', RoutePage],
               ['map', MapPage],
               ['alerts', AlertsPage],

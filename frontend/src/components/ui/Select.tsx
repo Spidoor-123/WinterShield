@@ -7,10 +7,10 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement> & { label: string; options: { value: string; label: string }[] }) {
   return (
-    <label className={`flex flex-col gap-1 text-xs font-medium text-muted ${className}`}>
+    <label className={`flex flex-col gap-1.5 text-xs font-medium text-muted ${className}`}>
       {label}
       <select
-        className="rounded-xl border border-white/15 bg-night-2 px-3 py-2 text-sm text-ink focus:border-ice focus:outline-none"
+        className="rounded-xl border border-white/10 bg-night-2 px-3.5 py-2.5 text-[15px] text-ink transition-colors focus:border-ice focus:outline-none"
         {...rest}
       >
         {options.map((o) => (

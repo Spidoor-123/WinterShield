@@ -17,6 +17,7 @@ import {
 import type { ReactNode } from 'react'
 import { LevelLegend } from '../components/LevelLegend'
 import { Card, CardTitle } from '../components/ui/Card'
+import { PageHeader } from '../components/ui/PageHeader'
 import { AQI_BANDS } from '../lib/risk'
 
 // ---------------------------------------------------------------- architecture diagram
@@ -110,14 +111,10 @@ function ScoreCard({ icon, title, children }: { icon: ReactNode; title: string; 
 export default function HowItWorksPage() {
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl font-semibold sm:text-3xl">How WinterShield works</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted">
-          Physics and public data decide the risk. AI only explains it. Every score below is deterministic and
-          reproducible, and every score comes with the reasons behind it. The language model never computes a number:
-          it turns the computed numbers into a plan for you.
-        </p>
-      </header>
+      <PageHeader eyebrow="How it works" title={<>Physics decides.<br /><span className="text-muted">AI explains.</span></>}>
+        Every score is deterministic, reproducible and comes with its reasons. The language model never computes a
+        number — it turns the computed numbers into a plan for you.
+      </PageHeader>
 
       <Card>
         <CardTitle>Architecture on AWS</CardTitle>

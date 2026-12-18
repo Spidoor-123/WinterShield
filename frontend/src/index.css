@@ -1,36 +1,97 @@
 @import "tailwindcss";
 
+/* Design system: true black, typography-led, generous space. System font first, so Apple
+   devices render SF Pro; everyone else gets Inter. */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
 
-  --color-night: #0b1220;
-  --color-night-2: #111a2e;
-  --color-ink: #e6edf7;
-  --color-muted: #94a3b8;
-  --color-ice: #7dd3fc;
+  --color-night: #000000;
+  --color-night-2: #1c1c1e;
+  --color-surface: #161617;
+  --color-ink: #f5f5f7;
+  --color-muted: #86868b;
+  --color-ice: #64d2ff;
+  --color-action: #0a84ff;
 
-  --color-risk-low: #22c55e;
-  --color-risk-moderate: #eab308;
-  --color-risk-high: #f97316;
-  --color-risk-severe: #ef4444;
+  --color-risk-low: #30d158;
+  --color-risk-moderate: #ffd60a;
+  --color-risk-high: #ff9f0a;
+  --color-risk-severe: #ff453a;
+
+  --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 html {
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--color-night);
-  background-image:
-    radial-gradient(1200px 600px at 15% -10%, rgba(125, 211, 252, 0.08), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, var(--color-night-2), transparent 70%);
-  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  letter-spacing: -0.025em;
+}
+
+/* Headline gradient, used sparingly */
+.text-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #c9e9ff 55%, #64d2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-warm {
+  background: linear-gradient(90deg, #64d2ff 0%, #30d158 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Scroll-in reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 900ms var(--ease-apple),
+    transform 900ms var(--ease-apple);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Slow drifting fog behind the landing hero */
+@keyframes fog-drift {
+  0% { transform: translate3d(-6%, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -2%, 0) scale(1.08); }
+  100% { transform: translate3d(-6%, 0, 0) scale(1); }
+}
+.fog-layer {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 30% at 30% 40%, rgba(100, 210, 255, 0.18), transparent 70%),
+    radial-gradient(35% 25% at 70% 55%, rgba(180, 200, 255, 0.12), transparent 70%),
+    radial-gradient(50% 30% at 50% 80%, rgba(255, 255, 255, 0.06), transparent 70%);
+  filter: blur(40px);
+  animation: fog-drift 24s ease-in-out infinite;
+  pointer-events: none;
+}
+.fog-layer.slow {
+  animation-duration: 38s;
+  animation-direction: reverse;
+  opacity: 0.7;
 }
 
 :focus-visible {
@@ -39,6 +100,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .fog-layer {
+    animation: none;
+  }
   *,
   *::before,
   *::after {
@@ -51,24 +119,25 @@ body {
 
 /* Leaflet sits inside dark cards */
 .leaflet-container {
-  background: #0b1220;
+  background: #0a0a0a;
   font-family: var(--font-sans);
 }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #111a2e;
+  background: #1c1c1e;
   color: var(--color-ink);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
 }
 .leaflet-control-attribution {
-  background: rgba(11, 18, 32, 0.75) !important;
-  color: #94a3b8 !important;
+  background: rgba(0, 0, 0, 0.6) !important;
+  color: #86868b !important;
 }
 .leaflet-control-attribution a {
-  color: #7dd3fc !important;
+  color: #64d2ff !important;
 }
 .leaflet-popup-content a {
-  color: #7dd3fc;
+  color: #64d2ff;
 }
 /* Small permanent city names on the risk map */
 .leaflet-tooltip.city-label {
@@ -76,10 +145,10 @@ body {
   border: none;
   box-shadow: none;
   padding: 0 2px;
-  color: #e6edf7;
+  color: #f5f5f7;
   font-size: 11px;
   font-weight: 600;
-  text-shadow: 0 0 3px #0b1220, 0 0 3px #0b1220;
+  text-shadow: 0 0 3px #000000, 0 0 3px #000000;
 }
 .leaflet-tooltip.city-label::before {
   display: none;

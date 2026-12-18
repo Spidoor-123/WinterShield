@@ -14,8 +14,8 @@ import { LEVEL_BANDS, LEVEL_COLOR, LEVEL_LABEL } from '../lib/risk'
 import type { HourRow } from '../lib/types'
 
 const SERIES = [
-  { key: 'overall', name: 'Overall', color: '#e6edf7', width: 2.5 },
-  { key: 'fog', name: 'Fog', color: '#7dd3fc', width: 1.5 },
+  { key: 'overall', name: 'Overall', color: '#f5f5f7', width: 2.5 },
+  { key: 'fog', name: 'Fog', color: '#64d2ff', width: 1.5 },
   { key: 'air', name: 'Air', color: '#c084fc', width: 1.5 },
   { key: 'cold', name: 'Cold', color: '#60a5fa', width: 1.5 },
 ] as const
@@ -72,13 +72,13 @@ export function TimelineChart({ rows, offset }: { rows: HourRow[]; offset: numbe
               domain={['dataMin', 'dataMax']}
               tickFormatter={(t: number) => formatHour(t, offset)}
               ticks={rows.filter((r) => r.local_hour % 6 === 0).map((r) => r.t)}
-              stroke="#94a3b8"
+              stroke="#86868b"
               fontSize={11}
               tickLine={false}
             />
-            <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} stroke="#94a3b8" fontSize={11} tickLine={false} />
+            <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} stroke="#86868b" fontSize={11} tickLine={false} />
             <Tooltip content={<Tip offset={offset} />} />
-            <ReferenceLine x={now} stroke="#7dd3fc" strokeDasharray="4 4" label={{ value: 'now', fill: '#7dd3fc', fontSize: 11, position: 'insideTopLeft' }} />
+            <ReferenceLine x={now} stroke="#64d2ff" strokeDasharray="4 4" label={{ value: 'now', fill: '#64d2ff', fontSize: 11, position: 'insideTopLeft' }} />
             {SERIES.map((s) => (
               <Line
                 key={s.key}

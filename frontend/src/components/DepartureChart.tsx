@@ -41,11 +41,11 @@ export function DepartureChart({ departures, offset, requestedT, recommendedT, s
               tickFormatter={(t: number) => formatLocal(t, offset).replace(':00', '')}
               interval="preserveStartEnd"
               minTickGap={18}
-              stroke="#94a3b8"
+              stroke="#86868b"
               fontSize={11}
               tickLine={false}
             />
-            <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} stroke="#94a3b8" fontSize={11} tickLine={false} />
+            <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} stroke="#86868b" fontSize={11} tickLine={false} />
             <Tooltip content={<Tip offset={offset} />} cursor={{ fill: 'rgba(255,255,255,0.05)' }} />
             <Bar dataKey="route_risk" radius={[4, 4, 0, 0]} isAnimationActive={false}>
               {departures.map((d) => {
@@ -57,7 +57,7 @@ export function DepartureChart({ departures, offset, requestedT, recommendedT, s
                     key={d.t}
                     fill={LEVEL_COLOR[d.level]}
                     fillOpacity={isSel || isRec || isReq ? 1 : 0.55}
-                    stroke={isSel ? '#e6edf7' : isRec ? '#7dd3fc' : 'none'}
+                    stroke={isSel ? '#f5f5f7' : isRec ? '#64d2ff' : 'none'}
                     strokeWidth={isSel || isRec ? 2 : 0}
                     cursor="pointer"
                     onClick={() => onSelect(d.t)}

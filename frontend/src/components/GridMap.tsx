@@ -45,7 +45,7 @@ export function GridMap({ grid, idx, layer }: { grid: GridData; idx: number; lay
       role="img"
       aria-label={`Map of North India colored by ${layer === 'fog' ? 'fog risk' : 'air quality index'}`}
     >
-      <MapContainer center={[28, 80.5]} zoom={5} scrollWheelZoom={false} className="h-full w-full">
+      <MapContainer center={[28, 80.5]} zoom={5} zoomSnap={0.25} scrollWheelZoom={false} className="h-full w-full">
         <TileLayer url={TILE_URL} attribution={TILE_ATTR} className={TILE_CLASS} maxZoom={12} />
         <FitGrid bbox={grid.bbox} step={grid.step} />
         {grid.points.map((p) => {

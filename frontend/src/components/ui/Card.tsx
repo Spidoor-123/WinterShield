@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 /** Large, quiet surface: no border, generous radius and padding. */
 export function Card({ className = '', children, ...rest }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {
   return (
-    <section className={`rounded-[28px] bg-surface p-5 sm:p-8 ${className}`} {...rest}>
+    <section className={`min-w-0 rounded-[28px] bg-surface p-5 sm:p-8 ${className}`} {...rest}>
       {children}
     </section>
   )
